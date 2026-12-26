@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="ATPO: Controllable Multi-label Video Safety Detection via Adaptive Tversky Policy Optimization. Method, controllable precision-recall trade-offs, benchmark results, and project resources.">
+    <meta name="description" content="Adaptive Tversky Policy Optimization (ATPO) gives partial credit in multimodal GRPO post-training and controls precision and recall in multi-label video safety detection.">
     <meta name="theme-color" content="#fffafa">
-    <title>ATPO | Controllable Multi-label Video Safety Detection</title>
+    <title>Adaptive Tversky Policy Optimization | Multimodal RL Post-Training</title>
     <link rel="canonical" href="https://bruceyg.github.io/ATPO-project-page/">
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="ATPO">
+    <meta property="og:site_name" content="Adaptive Tversky Policy Optimization (ATPO)">
     <meta property="og:url" content="https://bruceyg.github.io/ATPO-project-page/">
-    <meta property="og:title" content="ATPO: Controllable Multi-label Video Safety Detection">
-    <meta property="og:description" content="Adaptive Tversky Policy Optimization (NeurIPS 2026): reinforcement learning for multi-label video safety detection with controllable precision–recall trade-offs.">
+    <meta property="og:title" content="Adaptive Tversky Policy Optimization | Multimodal RL Post-Training">
+    <meta property="og:description" content="How should GRPO reward partially correct predictions? ATPO adapts the penalties for missed and extra labels during training. See the NeurIPS 2026 results on multi-label video safety detection.">
     <meta property="og:image" content="https://bruceyg.github.io/ATPO-project-page/assets/social-card.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -79,43 +79,77 @@
             </a>
           </li>
         </ul>
-
       </header>
 
       <nav class="section-nav" aria-label="On this page" data-section-nav>
         <a class="section-nav-brand" href="#top">ATPO</a>
-        <div class="section-nav-links"><a href="#method">Method</a><a href="#control">Controllability</a><a href="#results">Results</a><a href="#demos">Demos</a><a href="#citation">BibTeX</a></div>
+        <div class="section-nav-links"><a href="#rewards">Rewards</a><a href="#method">Method</a><a href="#control">Controllability</a><a href="#results">Results</a><a href="#demos">Demos</a><a href="#citation">BibTeX</a></div>
       </nav>
 
       <section id="overview" class="overview" aria-labelledby="overview-heading">
-        <h2 id="overview-heading">Multi-label video safety.<br><span>Different policies, different error trade-offs.</span></h2>
-        <p class="section-lead">A video can contain several types of harmful content at once. ATPO trains models to detect these overlapping categories while steering the balance between missed labels and false alarms.</p>
-        <figure class="paper-figure">
-          <a class="figure-link" href="./assets/overview-large.webp" data-figure="Motivation: multi-label video safety" aria-label="Enlarge the motivation figure">
-            <img src="./assets/overview.webp" srcset="./assets/overview.webp 1200w, ./assets/overview-large.webp 2400w" sizes="(max-width: 1108px) calc(100vw - 60px), 1034px" width="1200" height="554" alt="Illustrative moderation policies: fixed binary decisions can miss harmful content, while ATPO uses training targets to produce models with category-aware error trade-offs." decoding="async" fetchpriority="high">
-            <span class="enlarge-label" aria-hidden="true">↗ Enlarge figure</span>
-          </a>
-          <figcaption>Different applications may prioritize recall or precision; ATPO lets each trained model target a different balance. The policy scenarios are illustrative.</figcaption>
-        </figure>
-      </section>
-
-      <section class="abstract" aria-labelledby="tldr-heading">
-        <h2 id="tldr-heading">TL;DR</h2>
-        <dl class="tldr">
-          <div><dt>Problem</dt><dd>Existing harmful-video detectors typically predict a single safe/unsafe label and train with a fixed objective, so they overlook overlapping harms and cannot adapt the balance between missed harms and false alarms to a moderation policy.</dd></div>
-          <div><dt>Method</dt><dd>ATPO trains vision-language models with reinforcement learning to predict every applicable safety category. Its Adaptive Tversky Reward adjusts the penalties for false positives and false negatives during training, steering each model toward precision or recall.</dd></div>
-          <div><dt>Results</dt><dd>ATPO raises the Jaccard Index on SafeWatch-Bench-Real from 40.66 to 75.44 and also improves on XD-Violence. The training target reliably shifts the precision–recall balance.</dd></div>
-        </dl>
+        <h2 id="overview-heading">Adaptive Reward Design for <span>Multimodal Reinforcement Learning</span></h2>
+        <p class="section-lead">How should reinforcement learning reward partially correct predictions?<br>How can we control which types of errors a model makes during post-training?</p>
+        <div class="tldr">
+          <h3 id="tldr-heading">TL;DR</h3>
+          <p><strong>Adaptive Tversky Policy Optimization (ATPO)</strong> gives partial credit for correct labels during post-training with Group Relative Policy Optimization (GRPO). It adjusts the penalties for false positives and false negatives based on how often the model makes each error. This lets us steer the precision–recall trade-off globally (ATPO-G) or by category (ATPO-C).</p>
+          <p>We train vision-language models with ATPO for multi-label video safety detection. A single video can contain several types of harm, and the costs of missed detections and false alarms vary by category.</p>
+          <p>Compared with GRPO using a static Tversky reward, ATPO-G gained <strong>5.35 Jaccard points</strong> on real videos and <strong>5.17 points</strong> on AI-generated videos in SafeWatch-Bench.</p>
+        </div>
         <details class="abstract-full">
           <summary>Read the full abstract</summary>
           <p>The rapid growth of video-based social media has increased users’ exposure to harmful content, creating a need for reliable automated video safety detection. Although recent Vision-Language Models (VLMs) show strong video understanding capabilities, existing harmful video detection systems face two key limitations: they typically reduce safety detection to binary classification, overlooking the inherently multi-label nature of unsafe videos, and they rely on static training objectives that do not support controllable precision-recall trade-offs, though the desired operating point may vary across moderation pipelines and unsafe categories. To address these gaps, we propose Adaptive Tversky Policy Optimization (ATPO), a reinforcement learning framework for Multi-label Video Safety Detection (Multi-VSD). ATPO introduces the Adaptive Tversky Reward (ATR), which dynamically adjusts false-positive and false-negative penalties during training to enable controllable precision–recall trade-offs. Experiments on SafeWatch-Bench and XD-Violence show that ATPO substantially improves multi-label performance, increasing the Jaccard Index from 40.66 to 75.44 on SafeWatch-Bench-Real. Moreover, ATR enables reliable steering of the precision–recall operating point, supporting deployment scenarios with heterogeneous policy requirements.</p>
         </details>
       </section>
 
+      <section id="rewards" class="research-section reward-comparison" aria-labelledby="rewards-heading">
+        <p class="eyebrow">Training comparison</p>
+        <h2 id="rewards-heading">How much does reward design matter in multimodal RL post-training?</h2>
+        <p class="section-lead">All four reinforcement learning (RL) runs started from the same Qwen2.5-VL-7B checkpoint after one epoch of supervised fine-tuning (SFT). The extended SFT baseline used three epochs of supervised training.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="training-caption">
+          <table>
+            <caption id="training-caption">SafeWatch-Bench · Jaccard Index (0–100, higher is better) · <a href="https://arxiv.org/html/2610.02019v1#S4.T2">Table 2</a></caption>
+            <thead>
+              <tr><th scope="col">Training method</th><th scope="col">SafeWatch-Real</th><th scope="col">SafeWatch-GenAI</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Extended SFT</th><td>67.93</td><td>62.32</td></tr>
+              <tr><th scope="row">GRPO · Exact match</th><td>63.36</td><td>62.23</td></tr>
+              <tr><th scope="row">GRPO · Static Tversky</th><td>70.09</td><td>69.12</td></tr>
+              <tr class="ours-row"><th scope="row">ATPO-G</th><td>75.44</td><td>74.29</td></tr>
+              <tr><th scope="row">ATPO-C</th><td>75.15</td><td>73.35</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="body-copy">On both subsets, exact-match GRPO scored below extended SFT. GRPO with a static Tversky reward gave partial credit and scored above both. The two adaptive methods scored highest and also let us <a href="#control">steer precision and recall</a> during training.</p>
+        <p class="section-footnote">The runs also differed in <a href="https://github.com/BruceYg/ATPO/blob/main/docs/controller.md#per-response-reward">how they extracted labels for scoring</a>. GRPO with a static Tversky reward used the full response. ATPO used only the final answer.</p>
+      </section>
+
       <section id="method" class="research-section" aria-labelledby="method-heading">
         <p class="eyebrow">The method</p>
         <h2 id="method-heading">How ATPO works</h2>
-        <p class="section-lead">Adaptive Tversky Policy Optimization combines multi-label supervision with reinforcement learning. Its reward adapts to the model’s observed false positives and false negatives during training.</p>
+        <div class="reward-example" id="worked-example">
+          <h3>Which partially correct prediction should earn more?</h3>
+          <p class="body-copy">Suppose the ground-truth label set is <code>{A, B}</code>. Predicting <code>{A}</code> misses B. Predicting <code>{A, B, C, D}</code> finds both correct labels but adds two false alarms. Neither prediction is an exact match. Jaccard divides the size of the intersection by the size of the union, so the scores are 1/2 and 2/4.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="example-caption">
+            <table>
+              <caption id="example-caption">Illustrative label rewards (0–1), before any formatting reward</caption>
+              <thead>
+                <tr><th scope="col">Reward</th><th scope="col">Prediction <code>{A}</code></th><th scope="col">Prediction <code>{A, B, C, D}</code></th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Exact match</th><td>0</td><td>0</td></tr>
+                <tr><th scope="row">Jaccard</th><td>0.50</td><td>0.50</td></tr>
+                <tr><th scope="row">Tversky favoring recall</th><td>0.40</td><td><strong>0.67</strong></td></tr>
+                <tr><th scope="row">Tversky favoring precision</th><td><strong>0.67</strong></td><td>0.40</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="body-copy">The Tversky reward breaks the tie. When a missed label costs more, the prediction that includes B wins. When extra labels cost more, the shorter prediction wins.</p>
+          <p class="section-footnote">The Tversky score is <strong>TP / (TP + α · FP + β · FN)</strong>, where TP counts correct labels, FP counts extra labels and FN counts missed labels. The recall example uses α = 0.5 and β = 1.5. The precision example uses α = 1.5 and β = 0.5. Setting both to 1 gives Jaccard.</p>
+          <h3>How does ATPO choose the penalties?</h3>
+          <p class="body-copy">The example uses fixed weights. ATPO’s Adaptive Tversky Reward updates them after each batch. The controller tracks moving averages of missed and extra labels and compares their ratio (FN/FP) with a training target.</p>
+          <p class="body-copy"><strong>Above the target,</strong> the controller increases β to penalize misses more heavily. <strong>Below the target,</strong> it increases α to penalize false alarms more heavily. The new weights apply to the next batch.</p>
+        </div>
         <figure class="paper-figure">
           <a class="figure-link" href="./assets/method-large.webp" data-figure="The category-aware ATPO training loop" aria-label="Enlarge the ATPO method figure">
             <img src="./assets/method.webp" srcset="./assets/method.webp 1200w, ./assets/method-large.webp 2400w" sizes="(max-width: 1108px) calc(100vw - 60px), 1034px" width="1200" height="609" alt="Category-aware ATPO training: SFT warmup, GRPO rollouts, moving averages of false positives and false negatives, error-ratio estimation, and controller updates to the Tversky reward weights." loading="lazy" decoding="async">
@@ -124,21 +158,28 @@
           <figcaption>The category-aware training loop (C-ATR). A sample rollout predicts Violence but misses Abuse; the controller uses accumulated error statistics to adjust reward weights for subsequent training steps. The step numbers below match the figure.</figcaption>
         </figure>
         <ol class="method-steps">
-          <li><span class="step-number" aria-hidden="true">Step 1</span><h3>Learn the categories</h3><p>Supervised fine-tuning warms up the VLM using videos and their ground-truth label sets.</p></li>
+          <li><span class="step-number" aria-hidden="true">Step 1</span><h3>Learn the categories</h3><p>The vision-language model first learns from videos paired with their ground-truth label sets.</p></li>
           <li><span class="step-number" aria-hidden="true">Steps 2–3</span><h3>Measure the errors</h3><p>GRPO samples predictions. Moving averages track false-positive and false-negative counts.</p></li>
           <li><span class="step-number" aria-hidden="true">Steps 4–5</span><h3>Adapt the reward</h3><p>The controller compares the observed FN/FP ratio with its target and updates the Tversky penalties.</p></li>
         </ol>
         <div class="variant-grid">
-          <div><h3><span class="variant-tag">G-ATR</span> Global control</h3><p>One controller aggregates errors across categories and sets a shared trade-off.</p></div>
-          <div><h3><span class="variant-tag">C-ATR</span> Category-aware control</h3><p>Separate controllers let different categories prioritize different types of error.</p></div>
+          <div><h3><span class="variant-tag">ATPO-G</span> Global control</h3><p>The global reward (G-ATR) pools errors across categories and uses one target for the whole model.</p></div>
+          <div><h3><span class="variant-tag">ATPO-C</span> Category-aware control</h3><p>The category-aware reward (C-ATR) uses a separate target and pair of penalties for each category.</p></div>
         </div>
       </section>
 
       <section id="control" class="research-section" aria-labelledby="control-heading">
         <p class="eyebrow">Controllability</p>
         <h2 id="control-heading">Choose which errors to prioritize</h2>
-        <p class="section-lead">A smaller target FN/FP ratio favors recall: missing harmful content is penalized more strongly. A larger target favors precision: unnecessary flags receive greater emphasis.</p>
-        <p class="research-note"><strong>Control happens during training.</strong> Changing a target means training and evaluating a model configuration. It is not an inference-time adjustment to a fixed checkpoint, and the achieved error ratio need not equal the target.</p>
+        <p class="section-lead">In multi-label video safety detection, a lower FN/FP target favors recall by penalizing missed harms more strongly. A higher target favors precision by putting more weight on false alarms.</p>
+        <figure class="paper-figure">
+          <a class="figure-link" href="./assets/overview-large.webp" data-figure="Motivation: multi-label video safety" aria-label="Enlarge the motivation figure">
+            <img src="./assets/overview.webp" srcset="./assets/overview.webp 1200w, ./assets/overview-large.webp 2400w" sizes="(max-width: 1108px) calc(100vw - 60px), 1034px" width="1200" height="554" alt="Illustrative moderation policies: fixed binary decisions can miss harmful content, while ATPO uses training targets to produce models with category-aware error trade-offs." loading="lazy" decoding="async">
+            <span class="enlarge-label" aria-hidden="true">↗ Enlarge figure</span>
+          </a>
+          <figcaption>Different applications may prioritize recall or precision. The policy scenarios are illustrative.</figcaption>
+        </figure>
+        <p class="research-note"><strong>Control happens during training.</strong> Each target configuration requires a separate training run. The resulting checkpoint has a fixed operating point, and its observed error ratio may differ from the target.</p>
 
         <div class="subsection-heading"><h3>A global shift in precision and recall</h3><span class="source-note">SafeWatch-Bench-Real · Table 3</span></div>
         <p class="body-copy">Across five G-ATR training targets, recall falls from <strong>86.55 to 67.62</strong>, while the precision-to-recall ratio rises from <strong>0.77 to 1.16</strong>.</p>
@@ -196,7 +237,7 @@
       </section>
 
       <section id="results" class="research-section" aria-labelledby="results-heading">
-        <p class="eyebrow">Main results</p>
+        <p class="eyebrow">Video safety benchmarks</p>
         <h2 id="results-heading">Stronger multi-label detection</h2>
         <p class="section-lead">ATPO improves fine-grained video safety detection on SafeWatch-Bench-Real and XD-Violence. The charts show selected models from Table 1, measured by Jaccard Index on a 0–100 scale.</p>
         <div class="result-highlights">
@@ -228,17 +269,6 @@
             <tr class="ours-row"><th scope="row">ATPO-C-7B</th><td>87.60</td><td>84.51</td><td>71.24</td><td>95.59</td></tr>
           </tbody></table></div>
         </details>
-        <div class="reward-comparison">
-          <div class="subsection-heading"><h3>Why adaptive rewards?</h3><span class="source-note">Qwen2.5-VL-7B · Table 2</span></div>
-          <p class="body-copy">Starting from the same one-epoch SFT checkpoint, ATPO-G improves over GRPO with Static Tversky Reward on both real and AI-generated videos.</p>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Adaptive versus static reward results">
-            <table><caption>Jaccard Index · SafeWatch-Bench</caption><thead><tr><th scope="col">Training method</th><th scope="col">Real</th><th scope="col">GenAI</th></tr></thead><tbody>
-              <tr><th scope="row">GRPO · Static Tversky Reward</th><td>70.09</td><td>69.12</td></tr>
-              <tr class="ours-row"><th scope="row">ATPO-G · Adaptive Tversky Reward</th><td>75.44</td><td>74.29</td></tr>
-              <tr class="gain-row"><th scope="row">Improvement (points)</th><td>+5.35</td><td>+5.17</td></tr>
-            </tbody></table>
-          </div>
-        </div>
       </section>
 
       <section id="demos" class="research-section" aria-labelledby="demos-heading">
