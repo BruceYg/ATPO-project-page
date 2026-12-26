@@ -299,13 +299,6 @@
       if (index === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-
-    // On narrow screens the links scroll sideways; keep the current one visible.
-    const link = items[current]?.[0];
-    const bar = link?.parentElement;
-    if (bar && bar.scrollWidth > bar.clientWidth) {
-      bar.scrollLeft = link.offsetLeft - bar.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
-    }
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);

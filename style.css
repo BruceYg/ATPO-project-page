@@ -428,7 +428,7 @@ body.figure-open { overflow: hidden; }
 
 @media (max-width: 760px) {
   .section-nav-links { gap: 18px; }
-  .demo-main { grid-template-columns: 1fr; gap: 16px; }
+  .demo-main { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .demo-media { width: 100%; max-width: 520px; margin-inline: auto; }
   .demo-stage-portrait { max-width: 400px; margin-inline: auto; }
   .method-steps { gap: 18px; }
@@ -442,7 +442,7 @@ body.figure-open { overflow: hidden; }
   .demo-tabs { gap: 4px; padding: 4px; }
   .demo-tabs button { flex-direction: column; gap: 4px; padding: 10px 5px; }
   .demo-card { padding: 18px; }
-  .demo-stage { min-height: 220px; }
+  .demo-stage { width: 100%; min-height: 220px; }
   .demo-header { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 18px; }
   .demo-cover { padding: 16px; }
   .demo-cover-icon { width: 24px; height: 24px; margin-bottom: 10px; }
@@ -452,8 +452,7 @@ body.figure-open { overflow: hidden; }
   .demo-model { padding: 18px; }
   .section-nav { min-height: 46px; }
   .section-nav.is-stuck .section-nav-brand { display: none; }
-  /* Padding keeps focus outlines inside the scroll area. */
-  .section-nav-links { gap: 12px; min-width: 0; max-width: 100%; padding: 6px 4px; overflow-x: auto; scrollbar-width: none; }
+  .section-nav-links { gap: 12px; }
   .overview { margin-top: 42px; }
   .section-lead { margin-bottom: 22px; }
   .figure-link { padding: 6px; border-radius: 8px; }
@@ -480,6 +479,20 @@ body.figure-open { overflow: hidden; }
   .figure-viewer { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 12px; }
   .viewer-toolbar { flex-direction: column; align-items: flex-start; }
   .viewer-viewport { max-height: calc(100dvh - 210px); }
+}
+
+@media (max-width: 460px) {
+  /* Leave room for both rows of sticky links when jumping to a section. */
+  html { scroll-padding-top: 96px; }
+  .section-nav-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(max-content, 1fr));
+    justify-items: center;
+    width: 100%;
+    gap: 0 8px;
+    padding-block: 6px;
+  }
+  .section-nav-links a { padding: 8px 4px 6px; line-height: 20px; }
 }
 
 @media print {
