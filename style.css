@@ -220,6 +220,16 @@ footer span:first-child { color: var(--accent); font-weight: 700; letter-spacing
   footer { margin-inline: 18px; padding-top: 18px; }
 }
 
+@media (max-width: 500px) {
+  .resources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 272px;
+    margin-inline: auto;
+  }
+  .resource { justify-content: center; }
+}
+
 @media print {
   body { background: #fff; }
   main { width: 100%; }
